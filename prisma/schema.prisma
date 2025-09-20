@@ -1,0 +1,140 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model albums {
+  id          Int        @id @default(autoincrement())
+  titre       String     @db.VarChar(150)
+  artiste_id  Int?
+  cover_url   String?    @db.VarChar(255)
+  date_sortie DateTime?  @db.Date
+  created_at  DateTime?  @default(now()) @db.Timestamp(6)
+  artistes    artistes?  @relation(fields: [artiste_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  morceaux    morceaux[]
+}
+
+model artistes {
+  id                 Int                  @id @default(autoincrement())
+  nom                String               @db.VarChar(100)
+  photo_url          String?              @db.VarChar(255)
+  bio                String?
+  created_at         DateTime?            @default(now()) @db.Timestamp(6)
+  albums             albums[]
+  evenement_artistes evenement_artistes[]
+  morceau_artistes   morceau_artistes[]
+}
+
+model commandes {
+  id              Int               @id @default(autoincrement())
+  utilisateur_id  Int?
+  total           Decimal           @db.Decimal(10, 2)
+  status          String?           @default("en_attente") @db.VarChar(50)
+  created_at      DateTime?         @default(now()) @db.Timestamp(6)
+  utilisateurs    utilisateurs?     @relation(fields: [utilisateur_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  lignes_commande lignes_commande[]
+  transactions    transactions[]
+}
+
+model evenement_artistes {
+  id           Int         @id @default(autoincrement())
+  evenement_id Int?
+  artiste_id   Int?
+  artistes     artistes?   @relation(fields: [artiste_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  evenements   evenements? @relation(fields: [evenement_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model evenements {
+  id                 Int                  @id @default(autoincrement())
+  titre              String               @db.VarChar(150)
+  description        String?
+  date_evenement     DateTime             @db.Timestamp(6)
+  lieu               String?              @db.VarChar(255)
+  created_at         DateTime?            @default(now()) @db.Timestamp(6)
+  evenement_artistes evenement_artistes[]
+  tickets            tickets[]
+}
+
+model morceau_artistes {
+  id         Int       @id @default(autoincrement())
+  morceau_id Int?
+  artiste_id Int?
+  artistes   artistes? @relation(fields: [artiste_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  morceaux   morceaux? @relation(fields: [morceau_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model morceaux {
+  id               Int                @id @default(autoincrement())
+  titre            String             @db.VarChar(150)
+  album_id         Int?
+  duree            Int?
+  fichier_url      String?            @db.VarChar(255)
+  gratuit          Boolean?           @default(true)
+  created_at       DateTime?          @default(now()) @db.Timestamp(6)
+  morceau_artistes morceau_artistes[]
+  albums           albums?            @relation(fields: [album_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model produits {
+  id              Int               @id @default(autoincrement())
+  nom             String            @db.VarChar(150)
+  description     String?
+  prix            Decimal           @db.Decimal(10, 2)
+  stock           Int?              @default(0)
+  image_url       String?           @db.VarChar(255)
+  created_at      DateTime?         @default(now()) @db.Timestamp(6)
+  lignes_commande lignes_commande[]
+}
+
+model tickets {
+  id             Int           @id @default(autoincrement())
+  evenement_id   Int?
+  utilisateur_id Int?
+  prix           Decimal       @db.Decimal(10, 2)
+  qr_code        String?       @db.VarChar(255)
+  status         String?       @default("valide") @db.VarChar(50)
+  created_at     DateTime?     @default(now()) @db.Timestamp(6)
+  evenements     evenements?   @relation(fields: [evenement_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  utilisateurs   utilisateurs? @relation(fields: [utilisateur_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model utilisateurs {
+  id           Int            @id @default(autoincrement())
+  nom          String         @db.VarChar(100)
+  email        String         @unique @db.VarChar(150)
+  mot_de_passe String?        @db.VarChar(255)
+  googleid     String?        @unique @db.VarChar(255)
+  avatar       String?        @db.VarChar(255)
+  role         String?        @default("fan") @db.VarChar(50)
+  created_at   DateTime?      @default(now()) @db.Timestamp(6)
+  commandes    commandes[]
+  tickets      tickets[]
+  transactions transactions[]
+}
+
+model lignes_commande {
+  id            Int        @id @default(autoincrement())
+  commande_id   Int?
+  produit_id    Int?
+  quantite      Int
+  prix_unitaire Decimal    @db.Decimal(10, 2)
+  commandes     commandes? @relation(fields: [commande_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  produits      produits?  @relation(fields: [produit_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model transactions {
+  transaction_id   Int           @id @default(autoincrement())
+  commande_id      Int?
+  utilisateur_id   Int?
+  montant          Decimal       @db.Decimal(12, 2)
+  moyen_paiement   String        @db.VarChar(50)
+  statut           String?       @default("en_attente") @db.VarChar(20)
+  date_transaction DateTime?     @default(now()) @db.Timestamp(6)
+  commandes        commandes?    @relation(fields: [commande_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  utilisateurs     utilisateurs? @relation(fields: [utilisateur_id], references: [id], onUpdate: NoAction)
+}

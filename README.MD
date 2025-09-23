@@ -141,11 +141,11 @@ http://localhost:3000/auth/google/callback
 <!-- GOOGLE -->
 <!-- client secret code -->
 
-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
+<!-- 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 -->
 
 <!-- id client -->
 
-1060155922325-et7kt6i4q5c15fhjfu3qh8en9ea8ruvt.apps.googleusercontent.com
+<!-- 1060155922325-et7kt6i4q5c15fhjfu3qh8en9ea8ruvt.apps.googleusercontent.com -->
 
 <!-- lien des req de paiement. cinetpay  -->
 https://api-checkout.cinetpay.com/v2/payment

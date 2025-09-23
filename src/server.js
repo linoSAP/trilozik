@@ -10,6 +10,9 @@ const { PrismaPg } = require('@prisma/adapter-pg')
 const { PrismaClient } = require("../generated/prisma/client");
 const { authRoute } = require('./routes/auth-route/form_auth.route');
 const passport = require('passport');
+const artistRoute = require ("./routes/artistes/crud_artistes");
+const albumRoute = require("./routes/MUSIC/album.crud");
+const morceauRoute = require('./routes/MUSIC/morceau.crud')
 
 require('./routes/auth-route/google_auth.route')
 
@@ -65,14 +68,15 @@ app.get('/auth/logout', (req, res, next) => {
   });
 });
 
-
 app.use('/auth/', authRoute);
 
-// app.use('/profile/', profileRoute);
+app.use('/artist/', artistRoute);
 
-// app.use('/artist/', artistRoute);
+app.use('/album/', albumRoute);
 
-// app.use('/album/', albumRoute);
+app.use('/morceau/', morceauRoute);
+
+
 
 // app.use('/music/', musicRoute);
 

@@ -1,0 +1,44 @@
+const jwt = require('jsonwebtoken');
+const { PrismaClient } = require('../../generated/prisma/client');
+const prisma = new PrismaClient();
+
+const authenticateToken = async (req, res, next) => {
+  const authHeader = req.headers['authorization'];
+  const token = authHeader && authHeader.split(' ')[1];
+
+  console.log("AuthHeader:", authHeader);
+console.log("Token:", token);
+
+  if (!token) {
+    return res.status(401).json({ error: 'Token d\'accès requis' });
+  }
+
+  try {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    console.log("AuthHeader:", authHeader);
+console.log("Token:", token);
+
+    // Vérifier que l'utilisateur existe toujours
+    const user = await prisma.utilisateurs.findUnique({
+      where: { id: decoded.userId },
+      select: { id: true, email: true}
+    });
+
+    if (!user) {
+      return res.status(401).json({ error: 'Utilisateur invalide' });
+    }
+
+    req.user = decoded;
+    next();
+  } catch (error) {
+    if (error.name === 'TokenExpiredError') {
+      return res.status(401).json({ error: 'Token expiré' });
+    }
+    if (error.name === 'JsonWebTokenError') {
+      return res.status(403).json({ error: 'Token invalide' });
+    }
+    res.status(500).json({ error: 'Erreur d\'authentification' });
+  }
+};
+
+module.exports = authenticateToken;
